@@ -6,8 +6,8 @@ copied into this site when it is built, so they always match one pinned release 
 
 | Repository | Pinned at | Source |
 |---|---|---|
-| trunkd | tag `v0.3.1` | [github.com/pwsh/trunkd](https://github.com/pwsh/trunkd/tree/v0.3.1/docs) |
-| keyup | tag `v0.2.0` | [github.com/pwsh/keyup](https://github.com/pwsh/keyup/tree/v0.2.0/docs) |
+| trunkd | tag `v0.4.1` | [github.com/pwsh/trunkd](https://github.com/pwsh/trunkd/tree/v0.4.1/docs) |
+| keyup | tag `v0.3.0` | [github.com/pwsh/keyup](https://github.com/pwsh/keyup/tree/v0.3.0/docs) |
 
 These pages were written to be read next to the code. Where one links to a source file, a
 script or the example configuration, the link goes to that file on GitHub at the same pinned

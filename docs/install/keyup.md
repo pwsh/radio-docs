@@ -2,10 +2,10 @@
 
 keyup runs as a Docker Compose stack on a Linux host. One script, `scripts/bootstrap.sh`, takes a
 fresh checkout to a running archive with an admin account and a recorder token. This page walks
-through it; keyup's [README](https://github.com/pwsh/keyup/blob/v0.2.0/README.md) and
-[`.env.example`](https://github.com/pwsh/keyup/blob/v0.2.0/.env.example) are the reference.
+through it; keyup's [README](https://github.com/pwsh/keyup/blob/v0.3.0/README.md) and
+[`.env.example`](https://github.com/pwsh/keyup/blob/v0.3.0/.env.example) are the reference.
 
-<!-- Commands on this page are copied from keyup v0.2.0 README.md, scripts/bootstrap.sh,
+<!-- Commands on this page are copied from keyup v0.3.0 README.md, scripts/bootstrap.sh,
      scripts/update.sh, docs/RECORDERS.md and docs/STT.md. Not verified on a clean host by the
      docs build. -->
 
@@ -80,7 +80,7 @@ All configuration lives in `.env` beside `compose.yaml`; each key is explained i
 | Key | Default | What it does |
 | --- | --- | --- |
 | `PUBLIC_URL`, `PUBLIC_BASE_URL` | set by bootstrap | The address people and recorders reach keyup at. Used in the printed `[uplink]` block, in alert links, and (when `https`) for the Secure cookie flag. |
-| `TZ` | the host's | The recorders' wall-clock zone, an IANA name such as `America/New_York`. |
+| `TZ` | the host's | The site's time zone, an IANA name such as `America/New_York`. It is the recorders' wall clock and, from keyup v0.3.0, the zone the web app shows every time in, wherever the reader is. A `.env` written by hand from `.env.example` has `UTC`. |
 | `AUTH_REQUIRE_READ` | `false` | Whether reading the archive needs a sign-in. See below. |
 | `GUEST_RADIO_VISIBILITY` | `on_air_only` | Which radio names a visitor who is not signed in sees (from keyup v0.2.0). Only the first value; afterwards **Admin → Settings → Access** wins. See below. |
 | `COMPOSE_PROFILES` | `stt-cpu` | Optional services to start. Blank when transcription runs on another machine. |
@@ -147,9 +147,9 @@ scripts/update.sh             # or: make update
 It runs `git pull --ff-only`, builds the new images while the old containers keep serving, runs
 the database migrations, restarts the stack and waits for it to report healthy. It stops at the
 first step that fails, and never touches `.env`. Back up the database before a release whose
-notes mention a migration you cannot undo; see [Operations](../operations.md). Upgrading to
-v0.2.0 runs seven migrations this way and changes what guests see of radio names; read
-[Upgrading to keyup v0.2.0](../operations.md#updating-keyup) first.
+notes mention a migration you cannot undo; see [Operations](../operations.md). Read the
+upgrade notes for [v0.3.0 and v0.2.0](../operations.md#updating-keyup) first: both change what
+readers see.
 
 ## Next
 

@@ -46,7 +46,7 @@ when, and on which talkgroup. Treat it with the same care as the rest of the arc
 
 | Data | Where | Default retention | Notes |
 | --- | --- | --- | --- |
-| Call audio | keyup `AUDIO_ROOT`; trunkd spool until uploaded | keyup: kept for ever (`RETENTION_KEEP_AUDIO_DAYS=0`) | Clear calls only |
+| Call audio | keyup `AUDIO_ROOT`; trunkd spool until uploaded, and `spool/quarantine/` for calls the server refused, until you delete them or the spool's limits do | keyup: kept for ever (`RETENTION_KEEP_AUDIO_DAYS=0`) | Clear calls only |
 | Transcripts | keyup database | kept for ever (`RETENTION_KEEP_DAYS=0`) | Machine-made, with mistakes, including wrong names and addresses |
 | Call metadata (talkgroup, radio IDs, times) | keyup database | kept for ever | Includes encrypted calls |
 | Unit-to-unit (private) calls | keyup, if followed | as calls | trunkd follows them by default; `[recorder] follow_unit_calls = false` turns it off |

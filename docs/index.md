@@ -60,6 +60,7 @@ comfortable at a shell prompt and with editing a config file. No programming is 
 | Name who was paged from pager tones | [Tone pages](pages.md) |
 | Put names on the radios you hear | [Radio names](radios.md) |
 | Serve keyup over HTTPS | [TLS and reverse proxies](tls.md) |
+| Review an incident and export its audio and transcript | [Reviewing an incident](operations.md#reviewing-an-incident) |
 | Keep it running | [Operations](operations.md) and [Troubleshooting](troubleshooting.md) |
 | Know what you may record and publish | [Legal and privacy](legal-privacy.md) |
 

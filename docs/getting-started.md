@@ -3,7 +3,7 @@
 The shortest path from nothing to transcribed calls: **one SDR, trunkd and keyup on one Linux
 box**, with keyup transcribing on the CPU. Each step links to the full page when you want more.
 
-<!-- Commands on this page are copied from the trunkd v0.3.1 and keyup v0.2.0 docs named beside
+<!-- Commands on this page are copied from the trunkd v0.4.1 and keyup v0.3.0 docs named beside
      each one. Not verified on a clean host by the docs build. -->
 
 ## What you need
@@ -155,6 +155,13 @@ you can also ask the API directly:
 ```bash
 curl -s 'http://localhost:8096/api/calls?page_size=5' | jq '.items[] | {started_at, tgid, ingest_source, time_source}'
 ```
+
+!!! note "Calls arrive, but Live and Calls look empty?"
+    From keyup v0.3.0 those two pages open on the emergency services only: talkgroups whose
+    category is law, fire, EMS, multi or interop. A new archive has no talkgroup categories yet,
+    so every call is hidden there until you import talkgroups. Choose **All categories** to see
+    everything, or change the default under **Admin → Settings → Listening** (`all` turns it
+    off). Search is not affected.
 
 ## 6. Make it permanent
 

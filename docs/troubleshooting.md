@@ -117,10 +117,12 @@ trunkd spools any call that fails to upload and retries it.
 | `invalid key`, logged once, 60 s back-off, `spooled` rising | `401 invalid key` | Wrong token, revoked token, or a token without the `upload` scope | Mint a token: `docker compose exec api keyup token create trunkd --scopes upload`; set `[uplink] api_key` (or `TRUNKD_UPLINK__API_KEY`) |
 | Push channel closes with code **4401** | Key refused on the stream | Same as above | Same as above |
 | Failures with `413` | `413 Request Entity Too Large` | A proxy in front of keyup limits body size (keyup's own cap is 50 MiB per upload) | On an outer nginx set `client_max_body_size 0`; do not add a `request_body` limit to Caddy |
-| `429` with `Retry-After`, `spooled` rising | `queue full, retry later` | The live transcription queue is over `UPLOAD_MAX_QUEUE_LIVE` | Transcription is not keeping up; see [STT backend down](#transcription-stalls) |
+| `429` with `Retry-After`, `spooled` rising | `queue full, retry later` | Old calls from the spool are waiting for the transcription queue to drain. From keyup v0.3.0 live calls are never refused for this; before it they were too | Usually none: they go up as the queue drains. If it does not, see [Transcription stalls](#transcription-stalls) |
 | `507` with `Retry-After` | `insufficient storage` | Free space under `AUDIO_ROOT` below `UPLOAD_MIN_DISK_FREE_BYTES` (5 GiB) | Free disk, or set retention ([Operations](operations.md#disk-and-retention)) |
-| `incomplete call data: no audio` | `400` | A clear call reached keyup without audio | Should not happen with trunkd (it drops these locally); check the recorder version |
+| `incomplete call data: …`, calls in `spool/quarantine/` | `400` | keyup cannot use this upload: no readable audio, or an old spooled call with an impossible start time | Read the reason in the log; check the clocks on both hosts. Then put the files back or delete them ([Quarantine](operations.md#spool-and-disk)). keyup before v0.3.0 also gave this answer for faults of its own: update it |
+| `uplink.spool_floor_unreachable` is 1, error about free space | — | Something other than trunkd filled the disk | Free space on the spool's volume; trunkd keeps its calls meanwhile |
 | Connection refused or timeouts | — | Wrong `[uplink] url`, keyup down, firewall | `curl` the URL from the recorder; recorders push to `/api/call-upload`, which is never redirected to https |
+| `uploaded` rising, Search finds the calls, but Live and Calls are empty | — | From keyup v0.3.0 those pages show only the emergency categories, and these talkgroups have another category or none | Choose **All categories**; import or set talkgroup categories; or change **Admin → Settings → Listening** |
 | `uploaded` rising but keyup shows nothing new | Calls filed under another system | `[uplink] system_label` does not match the system keyup files talkgroups under | Fix the label; keyup's `RECORDERS.md` covers folding a stray system |
 
 On the keyup host,
@@ -163,6 +165,7 @@ The local panel's `[server] auth` decides which requests need a token
 | `clock_resyncs` above 0, `stream clock re-anchored` warning | Samples were lost before the ring (memory stall, suspended VM, USB hiccup) | Check the kernel log for out-of-memory kills, and `overflow` and `throughput` |
 | `stream_gaps` climbing with no resyncs | Small repeated sample loss | Same as above |
 | Two recorders' copies of a call are not merged | Recorder clocks disagree | Point both at the same NTP server |
+| The web app shows every time in the wrong zone | `TZ` is not set in keyup's `.env` (the default is UTC) | Set it to the site's zone, then `docker compose up -d` |
 
 ## keyup
 
@@ -174,11 +177,11 @@ The local panel's `[server] auth` decides which requests need a token
 | `stt-cpu` never becomes healthy | The model is still downloading (about 500 MB the first time), or `STT_CPU_MODEL` differs from the backend's `model` | Wait for the download; make the two match |
 | A backend shows `healthy: false` with a `last_error` | Server unreachable or failing | Check the server named in **Admin → Backends**; see the command below |
 | Editing `STT_BACKENDS` in `.env` changes nothing | `.env` only seeds the table on the first start | Change backends in **Admin → Backends**; changes reach the worker in about ten seconds |
-| Jobs piled up as `failed` after an outage | The outage parked them | They are re-queued automatically within a few minutes once a backend is healthy again; `POST /api/admin/jobs/requeue` does it by hand |
+| Jobs piled up as `failed` after an outage | The outage parked them | They are re-queued automatically within a few minutes once a backend is healthy again; **Requeue N failed** in **Admin → Transcription** does it by hand |
 | Every backend switched off | Transcription paused by design | Jobs wait, they are not failed; turn a backend back on |
 | Short calls never transcribed | Calls under `TRANSCRIBE_MIN_SECONDS` (0.75 s) are skipped | Expected: these are squelch tails |
 | A talkgroup is never transcribed | Its **Transcribe** switch is off | Turn it on in the talkgroup list |
-| Uploads answer `429 queue full` | The live queue is over `UPLOAD_MAX_QUEUE_LIVE` (5000) | Fix transcription first; add a faster backend |
+| Uploads of live calls answer `429 queue full` | keyup before v0.3.0, with over 5000 live jobs waiting | Update keyup; it now stores live calls however deep the queue is. Then fix transcription or add a faster backend |
 
 What the worker reports about each backend:
 
@@ -197,6 +200,7 @@ Admin → Exports shows each service's ledger, and every skipped call carries a 
 | `no_bcfy_slot` | A conventional channel bound for its system's own Broadcastify Calls account has no frequency-slot id | Enter the **Broadcastify slot** in that talkgroup's edit dialog |
 | `no_destination` | The service has no global account and this call's system has none of its own | Add one or the other |
 | Analog channel calls stopped appearing on OpenMHz after upgrading to keyup v0.2.0 | Expected: analog calls no longer go to the global OpenMHz system | Give the channel's system its own OpenMHz short name and key |
+| OpenMHz calls `skipped` with `uncertain: …` | The answer to an upload was lost, and OpenMHz does not let keyup look up whether it landed | Usually nothing. Check the call on openmhz.com; the row's retry button checks again |
 | Nothing uploads at all, switch on | `configured: false`: a credential is missing | Enter it in Admin → Exports |
 
 ### Slow search, or 503 with Retry-After

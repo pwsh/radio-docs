@@ -228,6 +228,11 @@ the path segment in its OpenMHz URL) are the global account, for your trunked sy
 also hosts conventional systems: give each its own short name and key on the Sites page
 ([Conventional systems](#conventional-systems)).
 
+When the answer to an upload is lost, keyup cannot tell whether the call was published: OpenMHz
+does not let automated clients look it up. From keyup v0.3.0 such a call ends as `skipped` with the
+reason `uncertain: …` rather than `failed`, is never sent twice by itself, and is counted as
+**Uncertain (24 h)** in Admin → Exports. A few are normal.
+
 ## Advanced: Broadcastify feed statistics
 
 Separately from uploading, keyup can poll Broadcastify's **feed owner API** for your own live

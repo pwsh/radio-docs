@@ -183,6 +183,42 @@ The script never touches `.env`. **Back up the database before a release whose n
 migration you cannot undo.** trunkd spools calls and retries them while the API restarts, so a
 normal update loses none of its calls.
 
+!!! note "Upgrading to keyup v0.3.0"
+    v0.3.0 carries one Alembic migration (a queue for alerts and two columns on the
+    notification log). It only adds, and is quick. Coming from v0.1.x, read the v0.2.0 note below
+    as well.
+
+    Changes you may notice after it:
+
+    * **Live and Calls open on the emergency services only.** Talkgroups with another category,
+      or none, are still recorded, transcribed and searchable, but hidden on those two pages
+      until the reader picks **All categories**. Change the list under
+      **Admin → Settings → Listening** (`default_listen_categories`, default
+      `law,fire,ems,multi,interop`); `all` shows everything, as before.
+    * **Times are shown in the site's zone**, not the browser's. If `TZ` was never set in
+      `.env`, that is UTC: set it, then `docker compose up -d`.
+    * **Webhooks are given up by age, not by tries.** `WEBHOOK_MAX_AGE_HOURS` (24) replaces
+      `WEBHOOK_MAX_ATTEMPTS`, so a receiver that is down for an evening gets its events when it
+      returns.
+    * **Live uploads are no longer refused for a deep transcription queue.**
+      `UPLOAD_MAX_QUEUE_LIVE` is gone. Both old variables can be deleted from `.env`.
+    * **OpenMHz uploads can end as `uncertain`** instead of `failed`; see
+      [Exporters](exporters.md#openmhz).
+    * **New health alerts** for failed jobs reach every `health` alert rule that has no pattern;
+      see [Health alerts](#health-alerts-and-monitoring).
+
+    Optional repairs for calls stored before the upgrade. Each prints what it would do; add
+    `--apply` to do it:
+
+    ```bash
+    docker compose exec worker keyup unmerge-same-instance          # distinct calls that were merged as copies
+    docker compose exec worker keyup demote-nospeech-transcripts    # text invented for calls without speech
+    docker compose exec worker keyup requeue-outage-failures        # jobs failed by a speech server outage
+    ```
+
+    Update keyup before trunkd. keyup before v0.3.0 could answer a fault of its own as if the
+    recording were bad, and trunkd before v0.4.1 deletes a call on that answer.
+
 !!! note "Upgrading to keyup v0.2.0"
     v0.2.0 carries seven Alembic migrations (the tone plan and matched pages, per-system
     transcription settings and the `AM airband` profile, per-system export destinations, radio
@@ -322,6 +358,19 @@ shows free space, the growth rate and the estimated days until full.
 is refused with `507` and `Retry-After`. At that point recording has stopped, which is why the
 `disk_low` alert fires much earlier.
 
+### Failed jobs
+
+**Admin → Transcription** lists failed transcriptions, and **Requeue N failed** puts all of them
+back on the queue. A failed audio pass means only that the call plays its original recording.
+After fixing the cause, requeue those from the shell:
+
+```bash
+docker compose exec worker keyup process-audio --retry-failed
+```
+
+Restarting the worker needs no preparation from keyup v0.3.0: jobs in flight go back on the queue
+and resume at the next start.
+
 ### Health alerts and monitoring
 
 The worker checks these every minute. It raises each condition **once** and clears it once the
@@ -334,9 +383,13 @@ and `0` turns a check off.
 | `ingest_lag` | no call recorded at all | 20 min |
 | `stt_backlog` | the oldest live transcription job has waited this long | 30 min |
 | `backup_stale` | the newest manifest in `BACKUP_DIR` is older than this | 30 h |
+| `stt_failed`, `audio_failed`, `webhook_failed`, `export_failed` | this many jobs of that one kind failed for good in the last 24 h (from keyup v0.3.0) | 10 |
+
+`webhook_failed` also fires when the receiver has accepted nothing for 30 minutes.
 
 Raising or clearing a condition writes a `system.health` activity row and sends a delivery to
-every enabled alert rule of kind **`health`**, over webhook, Discord, ntfy or email.
+every enabled alert rule of kind **`health`**, over webhook, Discord, ntfy or email. From keyup
+v0.3.0 a delivery that failed is tried again every 15 minutes while the condition lasts.
 `GET /api/status` lists the raised conditions under `health`, and the status panel shows them as
 a banner.
 
@@ -347,6 +400,20 @@ Nothing checks the checker: if the worker itself is down, no alert fires. Probe
 curl -fsS https://archive.example.org/api/healthz
 curl -s  https://archive.example.org/api/status | jq '{health, disk}'
 ```
+
+### Reviewing an incident
+
+From keyup v0.3.0 the **Calls** page can gather everything said around one event:
+
+1. Set the time window. The talkgroup list then shows only the talkgroups heard in it, busiest
+   first; **Show all talkgroups** brings back the rest.
+2. Pick the talkgroups involved. Each appears as a chip above the results. Remove one with its ×,
+   or with **Remove this talkgroup** on a call.
+3. Open **Export**. **Transcript (text)** and **Transcript (printable)** give one line per call,
+   oldest first. **Audio bundle (zip)** holds the recordings, numbered in order, with both
+   transcripts and the call list.
+
+Read [Legal and privacy](legal-privacy.md) before passing an export on.
 
 ## trunkd
 
@@ -421,6 +488,10 @@ INFO status site=Example County/Site 1 control="851.2000 MHz" nac=0x123 tsbk_per
 
 [Troubleshooting](troubleshooting.md#trunkd) explains what each field means when it goes wrong.
 
+From trunkd v0.4.1, `thread panicked; restarting it` means part of the recorder hit a bug and
+recovered; please report it. If it keeps happening, trunkd exits with status 1 and the systemd
+unit or Windows service starts it again.
+
 ### Spool and disk
 
 Calls the server has not accepted are kept as:
@@ -431,14 +502,22 @@ spool/YYYY/MM/DD/<system>_<talkgroup>_<start-unix-ms>.json
 ```
 
 That is audio plus a trunk-recorder-style JSON sidecar, so a spool directory is a valid archive
-on its own. The spool is drained oldest-first every 30 s. Two separate limits protect the disk:
+on its own. The spool is drained every 30 s, oldest first, with calls from the last hour ahead of
+older ones. Two separate limits protect the disk:
 
 | Key | Default | Bounds |
 | --- | --- | --- |
 | `[uplink] spool_cap_bytes` | 1 GiB | the most trunkd will ever hold, oldest evicted first |
-| `[uplink] spool_min_free_bytes` | 2 GiB | free space the volume must keep; trunkd evicts the oldest spooled calls to stay above it (`0` disables) |
+| `[uplink] spool_min_free_bytes` | 2 GiB | free space the volume must keep; trunkd evicts the oldest spooled calls to stay above it (`0` disables). From trunkd v0.4.1, if emptying the spool would still not free enough, it keeps the calls and logs an error: something else filled the disk |
 
 Keep the spool on one volume. It depends on renames within a volume being atomic.
+
+**Quarantine.** From trunkd v0.4.1 a call is deleted only once the server has it, or when the limits
+above evict it. A call the server refuses, one that keeps failing while others go through, and one
+damaged on disk are moved to `spool/quarantine/YYYY/MM/DD/`, with the reason in the log. Nothing
+retries them. When you have fixed the cause (often a wrong clock), move the files back to the same
+dated directory under `spool/` and the next drain sends them, or delete them. Quarantined calls
+count towards both limits and are evicted first.
 
 The other steady disk user is the raw event log (`events/`, one file per UTC day, gzipped once
 the day closes). A busy site writes a couple of hundred MB uncompressed for the current day and

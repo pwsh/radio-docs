@@ -9,8 +9,8 @@ The reference for both sides: keyup's
 [RECORDERS.md](reference/keyup/RECORDERS.md) and trunkd's
 [keyup.md](reference/trunkd/keyup.md).
 
-<!-- Commands on this page are copied from keyup v0.2.0 docs/RECORDERS.md and
-     scripts/bootstrap.sh, and trunkd v0.3.1 docs/install-linux.md, docs/operations.md,
+<!-- Commands on this page are copied from keyup v0.3.0 docs/RECORDERS.md and
+     scripts/bootstrap.sh, and trunkd v0.4.1 docs/install-linux.md, docs/operations.md,
      docs/keyup.md and docs/windows-service.md. Not verified on a clean host by the docs build. -->
 
 ## 1. Get a recorder token
@@ -117,7 +117,8 @@ how the hold can be released without touching the file:
 - or by running without the override (the systemd service does, unless the file sets
   `spool_only = true`).
 
-The most recent of these wins. Releasing the hold uploads the spool, oldest call first.
+The most recent of these wins. Releasing the hold uploads the spool: calls from the last
+hour first, then the older ones, each oldest first.
 
 ## 5. Check that calls arrive
 
@@ -128,11 +129,16 @@ and `failed=` stay at 0. How trunkd treats each answer from the server:
 | --- | --- |
 | `Call imported successfully.` or `duplicate call rejected` | done |
 | `401 invalid key` | logs it once, keeps the call in the spool, waits 60 s before retrying |
-| `incomplete call data: …` | drops the call, with an error in the log |
+| `incomplete call data: …` | moves the call to `spool/quarantine/`, with an error in the log, and does not retry it (before trunkd v0.4.1 it deleted the call) |
+| `429` or `507` | keeps the call in the spool and waits the `Retry-After` time |
 | anything else (5xx, timeout, keyup down) | keeps the call in the spool and retries every 30 s |
 
 So a wrong token shows up as calls piling up in the spool with an `invalid key` line in the log,
 not as lost calls.
+
+After an outage, trunkd v0.4.1 and later uploads recent calls first. A spooled call that started
+over an hour ago goes up as *backlog*: keyup stores it at once, transcribes it after live traffic,
+and neither announces its pages nor exports it.
 
 **On keyup.** New calls appear in the web interface within seconds, filed under the
 `system_label` you chose, with a transcript once the transcription backend has caught up. From a
@@ -147,6 +153,13 @@ curl -s -H "Authorization: Bearer $TOKEN" http://localhost:8096/api/admin/ingest
 curl -s -H "Authorization: Bearer $TOKEN" 'http://localhost:8096/api/admin/ingest/files?status=failed' | jq  # and why
 curl -s 'http://localhost:8096/api/calls?page_size=5' | jq '.items[] | {started_at, tgid, ingest_source, time_source}'
 ```
+
+!!! note "Calls arrive, but Live and Calls look empty?"
+    From keyup v0.3.0 those two pages open on the emergency services only: talkgroups whose
+    category is law, fire, EMS, multi or interop. A new archive has no talkgroup categories yet,
+    so every call is hidden there until you import talkgroups. Choose **All categories** to see
+    everything, or change the default under **Admin → Settings → Listening** (`all` turns it
+    off). Search is not affected.
 
 `ingest_source` is `trunkd` for calls from trunkd, and `time_source` `upload`, which means the
 call's start time came from the recorder and is exact.
