@@ -183,6 +183,11 @@ The script never touches `.env`. **Back up the database before a release whose n
 migration you cannot undo.** trunkd spools calls and retries them while the API restarts, so a
 normal update loses none of its calls.
 
+!!! note "Upgrading to keyup v0.3.1"
+    v0.3.1 is a security release with no migration: it stops using orjson, which has unfixed
+    memory bugs, and updates certifi and opentelemetry-api. API responses keep the same
+    shape. Coming from an older release, read the notes below as well.
+
 !!! note "Upgrading to keyup v0.3.0"
     v0.3.0 carries one Alembic migration (a queue for alerts and two columns on the
     notification log). It only adds, and is quick. Coming from v0.1.x, read the v0.2.0 note below

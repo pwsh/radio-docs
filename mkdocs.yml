@@ -12,7 +12,7 @@ copyright: Copyright &copy; 2026 Eric Holzhueter
 # and in the GitHub links to files outside docs/ (grep -rn 'blob/\|tree/' docs --exclude-dir=reference).
 extra:
   trunkd_ref: v0.4.1
-  keyup_ref: v0.3.0
+  keyup_ref: v0.3.1
   social:
     - icon: fontawesome/brands/github
       link: https://github.com/pwsh/trunkd

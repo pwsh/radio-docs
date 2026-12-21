@@ -2,10 +2,10 @@
 
 keyup runs as a Docker Compose stack on a Linux host. One script, `scripts/bootstrap.sh`, takes a
 fresh checkout to a running archive with an admin account and a recorder token. This page walks
-through it; keyup's [README](https://github.com/pwsh/keyup/blob/v0.3.0/README.md) and
-[`.env.example`](https://github.com/pwsh/keyup/blob/v0.3.0/.env.example) are the reference.
+through it; keyup's [README](https://github.com/pwsh/keyup/blob/v0.3.1/README.md) and
+[`.env.example`](https://github.com/pwsh/keyup/blob/v0.3.1/.env.example) are the reference.
 
-<!-- Commands on this page are copied from keyup v0.3.0 README.md, scripts/bootstrap.sh,
+<!-- Commands on this page are copied from keyup v0.3.1 README.md, scripts/bootstrap.sh,
      scripts/update.sh, docs/RECORDERS.md and docs/STT.md. Not verified on a clean host by the
      docs build. -->
 
