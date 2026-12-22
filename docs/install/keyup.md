@@ -2,10 +2,10 @@
 
 keyup runs as a Docker Compose stack on a Linux host. One script, `scripts/bootstrap.sh`, takes a
 fresh checkout to a running archive with an admin account and a recorder token. This page walks
-through it; keyup's [README](https://github.com/pwsh/keyup/blob/v0.3.1/README.md) and
-[`.env.example`](https://github.com/pwsh/keyup/blob/v0.3.1/.env.example) are the reference.
+through it; keyup's [README](https://github.com/pwsh/keyup/blob/v0.3.3/README.md) and
+[`.env.example`](https://github.com/pwsh/keyup/blob/v0.3.3/.env.example) are the reference.
 
-<!-- Commands on this page are copied from keyup v0.3.1 README.md, scripts/bootstrap.sh,
+<!-- Commands on this page are copied from keyup v0.3.3 README.md, scripts/bootstrap.sh,
      scripts/update.sh, docs/RECORDERS.md and docs/STT.md. Not verified on a clean host by the
      docs build. -->
 
@@ -148,8 +148,8 @@ It runs `git pull --ff-only`, builds the new images while the old containers kee
 the database migrations, restarts the stack and waits for it to report healthy. It stops at the
 first step that fails, and never touches `.env`. Back up the database before a release whose
 notes mention a migration you cannot undo; see [Operations](../operations.md). Read the
-upgrade notes for [v0.3.0 and v0.2.0](../operations.md#updating-keyup) first: both change what
-readers see.
+upgrade notes for [v0.3.3, v0.3.0 and v0.2.0](../operations.md#updating-keyup) first: v0.3.3 may
+need a password changed, and the other two change what readers see.
 
 ## Next
 

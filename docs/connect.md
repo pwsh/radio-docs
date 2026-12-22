@@ -9,8 +9,8 @@ The reference for both sides: keyup's
 [RECORDERS.md](reference/keyup/RECORDERS.md) and trunkd's
 [keyup.md](reference/trunkd/keyup.md).
 
-<!-- Commands on this page are copied from keyup v0.3.1 docs/RECORDERS.md and
-     scripts/bootstrap.sh, and trunkd v0.4.1 docs/install-linux.md, docs/operations.md,
+<!-- Commands on this page are copied from keyup v0.3.3 docs/RECORDERS.md and
+     scripts/bootstrap.sh, and trunkd v0.4.2 docs/install-linux.md, docs/operations.md,
      docs/keyup.md and docs/windows-service.md. Not verified on a clean host by the docs build. -->
 
 ## 1. Get a recorder token
@@ -131,6 +131,7 @@ and `failed=` stay at 0. How trunkd treats each answer from the server:
 | `401 invalid key` | logs it once, keeps the call in the spool, waits 60 s before retrying |
 | `incomplete call data: …` | moves the call to `spool/quarantine/`, with an error in the log, and does not retry it (before trunkd v0.4.1 it deleted the call) |
 | `429` or `507` | keeps the call in the spool and waits the `Retry-After` time |
+| a redirect (3xx) | does not follow it; keeps the call in the spool and retries. Set `[uplink] url` to the final address, for example `https://` instead of `http://` (before trunkd v0.4.2 a redirect to a login page could count as uploaded, and the call was lost) |
 | anything else (5xx, timeout, keyup down) | keeps the call in the spool and retries every 30 s |
 
 So a wrong token shows up as calls piling up in the spool with an `invalid key` line in the log,

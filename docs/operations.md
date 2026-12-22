@@ -183,6 +183,17 @@ The script never touches `.env`. **Back up the database before a release whose n
 migration you cannot undo.** trunkd spools calls and retries them while the API restarts, so a
 normal update loses none of its calls.
 
+!!! warning "Upgrading to keyup v0.3.3"
+    Earlier versions wrote the full address of every request the worker made to its log. With
+    Broadcastify owner statistics switched on, that included the account's username and
+    password. **If you use them, change that password after upgrading**, enter the new one in
+    keyup, and delete any copies you kept of the worker's old log.
+
+    There is no migration. The update recreates every container, the database's included, because
+    container logs are now limited in size; the data is in a volume and is not affected. Each
+    container keeps five log files of 50 MB: set `LOG_MAX_SIZE` and `LOG_MAX_FILES` in `.env` to
+    keep more.
+
 !!! note "Upgrading to keyup v0.3.1"
     v0.3.1 is a security release with no migration: it stops using orjson, which has unfixed
     memory bugs, and updates certifi and opentelemetry-api. API responses keep the same
@@ -505,6 +516,9 @@ Calls the server has not accepted are kept as:
 spool/YYYY/MM/DD/<system>_<talkgroup>_<start-unix-ms>.mp3
 spool/YYYY/MM/DD/<system>_<talkgroup>_<start-unix-ms>.json
 ```
+
+From trunkd v0.4.2, a second call with the same system, talkgroup and start time is stored as
+`<system>_<talkgroup>~2_<start-unix-ms>` instead of overwriting the first.
 
 That is audio plus a trunk-recorder-style JSON sidecar, so a spool directory is a valid archive
 on its own. The spool is drained every 30 s, oldest first, with calls from the last hour ahead of
