@@ -20,10 +20,10 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
           cache: pip
@@ -31,7 +31,7 @@ jobs:
       - name: Pull reference docs from the code repos
         run: scripts/fetch-reference.sh
       - id: pages
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@v6
       - name: Build
         run: mkdocs build --strict --site-dir site
       # 404.html uses root-relative links under the site path, so check a copy
@@ -43,7 +43,7 @@ jobs:
         with:
           args: --offline --no-progress --root-dir "${{ github.workspace }}/_linkcheck" "_linkcheck/**/*.html"
           fail: true
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: site
 
@@ -56,4 +56,4 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
