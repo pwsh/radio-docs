@@ -5,9 +5,9 @@ need the equivalent packages). This is the guided version of trunkd's
 [install-linux.md](../reference/trunkd/install-linux.md); the
 reference pages linked below go deeper.
 
-<!-- Commands on this page are copied from trunkd v0.4.4 docs/install-linux.md,
+<!-- Commands on this page are copied from trunkd v0.4.5 docs/install-linux.md,
      docs/sdr-hardware.md and scripts/linux/README.md, except the release-archive steps, which
-     follow the archive layout made by .github/workflows/release.yml at v0.4.4. Not verified on a
+     follow the archive layout made by .github/workflows/release.yml at v0.4.5. Not verified on a
      clean host by the docs build. -->
 
 What you need:
@@ -29,15 +29,15 @@ What you need:
 
     ```bash
     sha256sum -c --ignore-missing SHA256SUMS
-    tar -xzf trunkd-v0.4.4-x86_64-unknown-linux-gnu.tar.gz
-    cd trunkd-v0.4.4-x86_64-unknown-linux-gnu
+    tar -xzf trunkd-v0.4.5-x86_64-unknown-linux-gnu.tar.gz
+    cd trunkd-v0.4.5-x86_64-unknown-linux-gnu
     ./trunkd --version
     ```
 
     The archive unpacks to one directory:
 
     ```text
-    trunkd-v0.4.4-x86_64-unknown-linux-gnu/
+    trunkd-v0.4.5-x86_64-unknown-linux-gnu/
     ├── trunkd
     ├── trunkd.example.toml
     ├── LICENSE  NOTICE.md  README.md  CHANGELOG.md  THIRD-PARTY.md
@@ -315,7 +315,7 @@ Use `SOURCE=release` on a recorder where you can: a build competes with the DSP 
 CPU. Only x86-64 builds are published, so another architecture needs `SOURCE=git`. The script's
 exit codes, the `--stage-only`, `--force` and `--no-rollback` options and the state it keeps are
 in
-[scripts/linux/README.md](https://github.com/pwsh/trunkd/blob/v0.4.4/scripts/linux/README.md)
+[scripts/linux/README.md](https://github.com/pwsh/trunkd/blob/v0.4.5/scripts/linux/README.md)
 (`update/README.md` in the release archive).
 
 To be told when an update fails, or anything else on the box goes wrong, add the ntfy
@@ -329,6 +329,6 @@ watchdog: [Operations](../operations.md#alerts-to-ntfy-linux).
 - trunkd reference: [configuration.md](../reference/trunkd/configuration.md)
   (every table in the config file),
   [panel.md](../reference/trunkd/panel.md) (the local web panel),
-  [scripts/systemd/README.md](https://github.com/pwsh/trunkd/blob/v0.4.4/scripts/systemd/README.md)
+  [scripts/systemd/README.md](https://github.com/pwsh/trunkd/blob/v0.4.5/scripts/systemd/README.md)
   (`systemd/README.md` in the release archive: the unit's settings, and a variant for running as
   your own user)

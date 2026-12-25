@@ -5,7 +5,7 @@ conventional channels (NBFM, and AM airband) on other tuners. Everything here de
 "Example County"; replace the frequencies with your own.
 
 The complete, commented reference is
-[`trunkd.example.toml`](https://github.com/pwsh/trunkd/blob/v0.4.4/trunkd.example.toml), and every
+[`trunkd.example.toml`](https://github.com/pwsh/trunkd/blob/v0.4.5/trunkd.example.toml), and every
 key is explained in trunkd's
 [configuration.md](../reference/trunkd/configuration.md). This page is
 the short path through them.

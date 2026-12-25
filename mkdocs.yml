@@ -11,8 +11,8 @@ copyright: Copyright &copy; 2026 Eric Holzhueter
 # When bumping, also update the same refs in docs/reference/index.md
 # and in the GitHub links to files outside docs/ (grep -rn 'blob/\|tree/' docs --exclude-dir=reference).
 extra:
-  trunkd_ref: v0.4.4
-  keyup_ref: v0.3.4
+  trunkd_ref: v0.4.5
+  keyup_ref: v0.3.5
   social:
     - icon: fontawesome/brands/github
       link: https://github.com/pwsh/trunkd
